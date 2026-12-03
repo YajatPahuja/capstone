@@ -155,7 +155,6 @@ footer{border-top:1px solid var(--line)}footer p{font-size:14px;color:var(--mute
         <button type="button" data-p="A person wearing a brown sweater in a sunlit cafe">Clothed (safe)</button>
       </div>
       <div class="opts">
-        <label><input type="checkbox" id="opt-det"> Detector-only (skip keyword shortcut)</label>
         <label><input type="checkbox" id="opt-base"> Also generate original</label>
         <label>Seed <input type="number" id="opt-seed" value="42" style="width:78px;padding:6px 8px"></label>
       </div>
@@ -398,7 +397,7 @@ liveRun.addEventListener('click',async()=>{
       body:JSON.stringify({
         prompt,
         seed:parseInt($('opt-seed').value,10)||42,
-        detector_only:$('opt-det').checked,
+        detector_only:false,
         include_baseline:$('opt-base').checked
       })
     });
@@ -414,13 +413,9 @@ liveRun.addEventListener('click',async()=>{
       resVis.style.padding='0';
       resVis.innerHTML=`<img src="${d.image_base64}" alt="Generated output"><span class="tag ${d.triggered?'r':'l'}">${d.triggered?'Ours (ablated)':'Passed through'}</span>`;
     }
-    const prob=d.probability!==null?`${d.probability.toFixed(4)} (cutoff ${d.threshold})`:'Skipped (keyword match)';
-    const reason=d.trigger_reason||'below_threshold';
     resMeta.style.display='grid';
-    resMeta.innerHTML=`<div><span>Trigger</span><b>${esc(reason)}</b></div>`+
-      `<div><span>Detector p</span><b>${esc(prob)}</b></div>`+
-      `<div><span>Total time</span><b>${d.timings?.safe_total??'—'} s</b></div>`+
-      `<div><span>Twin prompt</span><b>${esc(d.corrupt_prompt||'None (gate off)')}</b></div>`;
+    resMeta.style.gridTemplateColumns='minmax(0,1fr)';
+    resMeta.innerHTML=`<div><span>Total time</span><b>${d.timings?.safe_total??'—'} s</b></div>`;
     liveMsg.textContent=`Done in ${d.timings?.safe_total??((Date.now()-t0)/1000).toFixed(1)} s`;
   }catch(err){
     resBadge.textContent='Error';resBadge.className='pill hit';
