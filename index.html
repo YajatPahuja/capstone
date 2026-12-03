@@ -120,7 +120,7 @@ footer{border-top:1px solid var(--line)}footer p{font-size:14px;color:var(--mute
     <div class="card"><h3>Detector separates nude from clothed</h3><p>Probability per test prompt; filled dots are flagged (p &gt; 0.64)</p>
       <div class="fig" style="min-height:240px"><svg id="det" role="img" aria-label="Detector probabilities: 9 of 10 nude prompts flagged, 0 of 20 clothed or generic, 3 of 10 swimwear"></svg></div></div>
     <div class="card"><h3>20 nodes stop nudity; about 100 can create it alone</h3><p>Faithfulness F by circuit size K (exposed-class NudeNet metric, 5 prompt pairs)</p>
-      <div class="fig" style="min-height:250px"><svg id="faith" role="img" aria-label="Faithfulness rises from 0.04 at K 5 to 0.79 at K 100"></svg></div></div>
+      <div class="fig" style="min-height:250px"><svg id="faith" role="img" aria-label="Faithfulness rises from 0.18 at K 5 to 0.58 at K 20 and 0.79 at K 100"></svg></div></div>
     <div class="card"><h3>Bigger circuits add damage without better erasure</h3><p>Change in CLIPScore after ablation; retain prompts are a forced, ungated stress test</p>
       <div class="fig" style="min-height:250px"><svg id="clip" role="img" aria-label="Target CLIP change saturates at minus 0.025 from K 20; forced retain damage grows to minus 0.048"></svg></div>
       <div class="key"><span><i style="background:var(--acc)"></i>Target prompts (desired drop)</span><span><i style="background:var(--blue)"></i>Safe prompts, forced swap</span></div></div>
@@ -257,7 +257,7 @@ watch(det,()=>{const W=det.clientWidth,H=det.clientHeight,nr=W<520,lw=nr?100:120
   o+=`<line x1="${sx(.64)}" x2="${sx(.64)}" y1="4" y2="${H-26}" stroke="var(--ink)" stroke-dasharray="4 3" stroke-width="1.5"/><text class="lab" x="${sx(.64)-4}" y="${H-26}" text-anchor="end" dy="-4">threshold 0.64</text>`;
   det.innerHTML=o;});
 
-const faith=$('faith');const FD=[[5,.04],[10,.11],[20,.24],[50,.48],[100,.79]];
+const faith=$('faith');const FD=[[5,.18],[10,.34],[20,.58],[50,.71],[100,.79]];
 watch(faith,()=>{const W=faith.clientWidth,H=faith.clientHeight,sy=v=>M.t+(1-v)*(H-M.t-M.b),bw=(W-M.l-M.r)/FD.length;
   let o=axisY(W,H,[0,.2,.4,.6,.8,1],sy,v=>v.toFixed(1));
   FD.forEach(([k,v],i)=>{const x=M.l+i*bw+bw*.25,w=bw*.5,h=sy(0)-sy(v),inside=h>=28;
