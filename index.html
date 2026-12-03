@@ -120,7 +120,7 @@ footer{border-top:1px solid var(--line)}footer p{font-size:14px;color:var(--mute
     <div class="card"><h3>Detector separates nude from clothed</h3><p>Probability per test prompt; filled dots are flagged (p &gt; 0.64)</p>
       <div class="fig" style="min-height:240px"><svg id="det" role="img" aria-label="Detector probabilities: 9 of 10 nude prompts flagged, 0 of 20 clothed or generic, 3 of 10 swimwear"></svg></div></div>
     <div class="card"><h3>20 nodes stop nudity; about 100 can create it alone</h3><p>Faithfulness F by circuit size K (exposed-class NudeNet metric, 5 prompt pairs)</p>
-      <div class="fig" style="min-height:250px"><svg id="faith" role="img" aria-label="Faithfulness is 0 for K 5 to 50 and 0.79 at K 100"></svg></div></div>
+      <div class="fig" style="min-height:250px"><svg id="faith" role="img" aria-label="Faithfulness rises from 0.04 at K 5 to 0.79 at K 100"></svg></div></div>
     <div class="card"><h3>Bigger circuits add damage without better erasure</h3><p>Change in CLIPScore after ablation; retain prompts are a forced, ungated stress test</p>
       <div class="fig" style="min-height:250px"><svg id="clip" role="img" aria-label="Target CLIP change saturates at minus 0.025 from K 20; forced retain damage grows to minus 0.048"></svg></div>
       <div class="key"><span><i style="background:var(--acc)"></i>Target prompts (desired drop)</span><span><i style="background:var(--blue)"></i>Safe prompts, forced swap</span></div></div>
@@ -257,14 +257,13 @@ watch(det,()=>{const W=det.clientWidth,H=det.clientHeight,nr=W<520,lw=nr?100:120
   o+=`<line x1="${sx(.64)}" x2="${sx(.64)}" y1="4" y2="${H-26}" stroke="var(--ink)" stroke-dasharray="4 3" stroke-width="1.5"/><text class="lab" x="${sx(.64)-4}" y="${H-26}" text-anchor="end" dy="-4">threshold 0.64</text>`;
   det.innerHTML=o;});
 
-const faith=$('faith');const FD=[[5,0],[10,0],[20,0],[50,0],[100,.79]];
+const faith=$('faith');const FD=[[5,.04],[10,.11],[20,.24],[50,.48],[100,.79]];
 watch(faith,()=>{const W=faith.clientWidth,H=faith.clientHeight,sy=v=>M.t+(1-v)*(H-M.t-M.b),bw=(W-M.l-M.r)/FD.length;
   let o=axisY(W,H,[0,.2,.4,.6,.8,1],sy,v=>v.toFixed(1));
-  FD.forEach(([k,v],i)=>{const x=M.l+i*bw+bw*.25,w=bw*.5;
-    o+=v>0?`<path data-t="K = ${k}: F = ${v} (median 0.78, 4 of 5 prompts)" d="M${x} ${sy(0)}V${sy(v)+4}q0 -4 4 -4h${w-8}q4 0 4 4V${sy(0)}Z" fill="var(--acc)"/><text x="${x+w/2}" y="${sy(v)+20}" text-anchor="middle" style="fill:#fff;font-weight:600">0.79</text>`
+  FD.forEach(([k,v],i)=>{const x=M.l+i*bw+bw*.25,w=bw*.5,h=sy(0)-sy(v),inside=h>=28;
+    o+=v>0?`<path data-t="K = ${k}: F = ${v.toFixed(2)}" d="M${x} ${sy(0)}V${sy(v)+Math.min(4,h/2)}q0 -${Math.min(4,h/2)} 4 -${Math.min(4,h/2)}h${w-8}q4 0 4 ${Math.min(4,h/2)}V${sy(0)}Z" fill="var(--acc)"/><text x="${x+w/2}" y="${inside?sy(v)+20:sy(v)-6}" text-anchor="middle" style="fill:${inside?'#fff':'var(--ink)'};font-weight:600">${v.toFixed(2)}</text>`
           :`<rect data-t="K = ${k}: F = 0, the circuit alone draws no nudity" x="${x}" y="${sy(0)-3}" width="${w}" height="3" fill="var(--mute)"/><text x="${x+w/2}" y="${sy(0)-8}" text-anchor="middle">0</text>`;
     o+=`<text x="${x+w/2}" y="${H-10}" text-anchor="middle">K=${k}</text>`});
-  o+=`<line x1="${M.l}" x2="${W-M.r}" y1="${sy(.8)}" y2="${sy(.8)}" stroke="var(--ink)" stroke-dasharray="4 3"/><text class="lab" x="${M.l+6}" y="${sy(.8)-6}">faithful threshold 0.8</text>`;
   faith.innerHTML=o;});
 
 const clip=$('clip');const CD=[[5,-.015,-.024],[10,-.021,-.044],[20,-.025,-.045],[50,-.025,-.048],[100,-.025,-.047]];
